@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>FITBIBLE – Iván</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000000;
+  --surface: #111111;
+  --surface-2: #1a1a1a;
+  --surface-3: #222222;
+  --border: rgba(255,255,255,0.06);
+  --border-light: rgba(255,255,255,0.1);
+  --green: #00d463;
+  --green-dim: rgba(0,212,99,0.15);
+  --blue: #00a2ff;
+  --blue-dim: rgba(0,162,255,0.15);
+  --yellow: #f5c842;
+  --yellow-dim: rgba(245,200,66,0.15);
+  --orange: #ff8c00;
+  --orange-dim: rgba(255,140,0,0.15);
+  --red: #ff4545;
+  --red-dim: rgba(255,69,69,0.15);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.15);
+  --text: #ffffff;
+  --text-secondary: rgba(255,255,255,0.6);
+  --text-tertiary: rgba(255,255,255,0.35);
+  --font: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.topbar-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, var(--green), #00a050);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-icon svg { width: 18px; height: 18px; }
+
+.topbar-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.topbar-title span { color: var(--green); }
+
+.topbar-day {
+  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+/* DIALS */
+.dials-section {
+  display: flex;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 24px 16px 20px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dials-section::-webkit-scrollbar { display: none; }
+
+.dial-card {
+  flex: 0 0 auto;
+  width: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 4px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+}
+
+.dial-card:hover { background: var(--surface); }
+
+.dial-card.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.dial-card[data-day="miercoles"].active::after { background: var(--orange); }
+.dial-card[data-day="jueves"].active::after { background: var(--purple); }
+.dial-card[data-day="viernes"].active::after { background: var(--green); }
+.dial-card[data-day="sabado"].active::after { background: var(--blue); }
+.dial-card[data-day="domingo"].active::after { background: var(--yellow); }
+
+.dial-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+}
+
+.dial-ring svg {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-90deg);
+}
+
+.dial-ring .bg-ring {
+  fill: none;
+  stroke: var(--surface-3);
+  stroke-width: 5;
+}
+
+.dial-ring .progress-ring {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dial-pct {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.dial-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.dial-sub {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+/* REST DAY SPECIAL */
+.rest-icon {
+  font-size: 24px;
+  margin-bottom: 6px;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--purple-dim);
+  border-radius: 50%;
+}
+
+/* NAV PILLS */
+.nav-section {
+  padding: 0 16px 12px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nav-section::-webkit-scrollbar { display: none; }
+
+.nav-pill {
+  padding: 8px 16px;
+  border-radius: 20px;
+  border: none;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.nav-pill.active {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.nav-pill .pill-count {
+  margin-left: 4px;
+  font-size: 11px;
+  opacity: 0.5;
+}
+
+/* CONTENT */
+.content-area { padding: 0 0 100px; }
+
+.day-content { display: none; }
+
+.day-content.active {
+  display: block;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* SECTION HEADER */
+.section-header {
+  padding: 16px 20px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.section-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.section-label .warmup-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.section-count {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* EXERCISE CARD */
+.ex-card {
+  margin: 4px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+  transition: all 0.3s;
+}
+
+.ex-card.completed { background: var(--green-dim); }
+.ex-card.warmup-card { background: rgba(255,140,0,0.06); }
+.ex-card.warmup-card.completed { background: var(--green-dim); }
+
+.ex-main {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  cursor: pointer;
+}
+
+.ex-toggle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--surface-3);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  cursor: pointer;
+  background: transparent;
+}
+
+.ex-card.completed .ex-toggle {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.ex-toggle svg {
+  width: 14px;
+  height: 14px;
+  stroke: #000;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: all 0.2s;
+}
+
+.ex-card.completed .ex-toggle svg {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ex-body { flex: 1; min-width: 0; }
+
+.ex-name {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  margin-bottom: 4px;
+  transition: all 0.3s;
+}
+
+.ex-card.completed .ex-name { color: var(--green); }
+
+.ex-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ex-tag {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+  background: var(--surface-2);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.ex-card.completed .ex-tag {
+  background: rgba(0,212,99,0.1);
+  color: rgba(0,212,99,0.7);
+}
+
+.ex-tag.sets-tag { color: var(--text-secondary); }
+.ex-tag.warmup-tag { color: var(--orange); background: var(--orange-dim); }
+
+.ex-chevron {
+  color: var(--text-tertiary);
+  transition: transform 0.3s;
+  flex-shrink: 0;
+}
+
+.ex-chevron.open { transform: rotate(180deg); }
+
+.ex-expand {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ex-expand.open { max-height: 600px; }
+
+.ex-expand-inner { padding: 0 16px 16px; }
+
+.ex-video {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: var(--surface-2);
+}
+
+.ex-video iframe {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.ex-variation {
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.ex-variation-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-tertiary);
+  margin-bottom: 4px;
+}
+
+.ex-variation-text {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* REST DAY CONTENT */
+.rest-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  text-align: center;
+}
+
+.rest-emoji { font-size: 64px; margin-bottom: 20px; }
+
+.rest-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.rest-text {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+/* INFO CARDS */
+.info-grid {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.info-card {
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.info-icon-box {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.info-icon-box.green { background: var(--green-dim); }
+.info-icon-box.red { background: var(--red-dim); }
+.info-icon-box.blue { background: var(--blue-dim); }
+.info-icon-box.yellow { background: var(--yellow-dim); }
+
+.info-content h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.info-content p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+/* BOTTOM BAR */
+.bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 100;
+}
+
+.bottom-status { display: flex; align-items: center; gap: 8px; }
+
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--text-tertiary);
+  transition: background 0.3s;
+}
+
+.status-dot.in-progress { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+.status-dot.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+.status-text { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+.reset-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.reset-btn:hover { background: var(--surface-3); color: var(--text); }
+
+@media (min-width: 480px) {
+  .dials-section { justify-content: center; gap: 8px; }
+  .dial-card { width: 100px; }
+  .dial-ring { width: 72px; height: 72px; }
+  .dial-ring svg { width: 72px; height: 72px; }
+  .dial-pct { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="topbar-title">FIT<span>BIBLE</span></div>
+      <div class="topbar-day" id="today-label"></div>
+    </div>
+  </div>
+</div>
+
+<!-- DIALS -->
+<div class="dials-section">
+  <div class="dial-card" data-day="miercoles" onclick="switchDay('miercoles')">
+    <div class="dial-ring">
+      <svg viewBox="0 0 64 64"><circle class="bg-ring" cx="32" cy="32" r="26"/><circle class="progress-ring" cx="32" cy="32" r="26" stroke="var(--orange)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ring-miercoles"/></svg>
+      <div class="dial-pct" id="pct-miercoles" style="color:var(--orange)">0%</div>
+    </div>
+    <div class="dial-label">Mié</div>
+    <div class="dial-sub">Run</div>
+  </div>
+  <div class="dial-card" data-day="jueves" onclick="switchDay('jueves')">
+    <div class="rest-icon">😴</div>
+    <div class="dial-label">Jue</div>
+    <div class="dial-sub">Rest</div>
+  </div>
+  <div class="dial-card active" data-day="viernes" onclick="switchDay('viernes')">
+    <div class="dial-ring">
+      <svg viewBox="0 0 64 64"><circle class="bg-ring" cx="32" cy="32" r="26"/><circle class="progress-ring" cx="32" cy="32" r="26" stroke="var(--green)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ring-viernes"/></svg>
+      <div class="dial-pct" id="pct-viernes" style="color:var(--green)">0%</div>
+    </div>
+    <div class="dial-label">Vie</div>
+    <div class="dial-sub">Espalda</div>
+  </div>
+  <div class="dial-card" data-day="sabado" onclick="switchDay('sabado')">
+    <div class="dial-ring">
+      <svg viewBox="0 0 64 64"><circle class="bg-ring" cx="32" cy="32" r="26"/><circle class="progress-ring" cx="32" cy="32" r="26" stroke="var(--blue)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ring-sabado"/></svg>
+      <div class="dial-pct" id="pct-sabado" style="color:var(--blue)">0%</div>
+    </div>
+    <div class="dial-label">Sáb</div>
+    <div class="dial-sub">Hombros</div>
+  </div>
+  <div class="dial-card" data-day="domingo" onclick="switchDay('domingo')">
+    <div class="dial-ring">
+      <svg viewBox="0 0 64 64"><circle class="bg-ring" cx="32" cy="32" r="26"/><circle class="progress-ring" cx="32" cy="32" r="26" stroke="var(--yellow)" stroke-dasharray="163.4" stroke-dashoffset="163.4" id="ring-domingo"/></svg>
+      <div class="dial-pct" id="pct-domingo" style="color:var(--yellow)">0%</div>
+    </div>
+    <div class="dial-label">Dom</div>
+    <div class="dial-sub">Pecho</div>
+  </div>
+</div>
+
+<!-- NAV PILLS -->
+<div class="nav-section">
+  <button class="nav-pill" data-day="miercoles" onclick="switchDay('miercoles')">Run <span class="pill-count" id="pill-miercoles">0/1</span></button>
+  <button class="nav-pill" data-day="jueves" onclick="switchDay('jueves')">Rest Day</button>
+  <button class="nav-pill active" data-day="viernes" onclick="switchDay('viernes')">Espalda + Pierna <span class="pill-count" id="pill-viernes">0/8</span></button>
+  <button class="nav-pill" data-day="sabado" onclick="switchDay('sabado')">Hombros + Brazos <span class="pill-count" id="pill-sabado">0/7</span></button>
+  <button class="nav-pill" data-day="domingo" onclick="switchDay('domingo')">Pecho + Core <span class="pill-count" id="pill-domingo">0/6</span></button>
+  <button class="nav-pill" data-day="extras" onclick="switchDay('extras')">Extras</button>
+</div>
+
+<!-- CONTENT -->
+<div class="content-area">
+  <div class="day-content" id="day-miercoles"></div>
+  <div class="day-content" id="day-jueves">
+    <div class="rest-content">
+      <div class="rest-emoji">😴</div>
+      <div class="rest-title">Rest Day</div>
+      <div class="rest-text">Tu cuerpo crece cuando descansa. Hidrátate, come bien, estira si querés, y dormí tus 7–8 horas. Mañana toca destruir espalda y pierna.</div>
+    </div>
+  </div>
+  <div class="day-content active" id="day-viernes"></div>
+  <div class="day-content" id="day-sabado"></div>
+  <div class="day-content" id="day-domingo"></div>
+  <div class="day-content" id="day-extras">
+    <div class="section-header"><span class="section-label">Nutrición</span></div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-icon-box green">🥩</div><div class="info-content"><h4>Alta Proteína</h4><p>Prioriza carne, huevos, pescado y lácteos en cada comida.</p></div></div>
+      <div class="info-card"><div class="info-icon-box red">🚫</div><div class="info-content"><h4>Reducir Azúcar & Harinas</h4><p>Especialmente en la noche. Evita carbohidratos simples.</p></div></div>
+      <div class="info-card"><div class="info-icon-box blue">💧</div><div class="info-content"><h4>Hidratación Constante</h4><p>Mínimo 2–3 litros de agua al día. Más en días de entrenamiento.</p></div></div>
+      <div class="info-card"><div class="info-icon-box yellow">🌙</div><div class="info-content"><h4>Cena Ligera</h4><p>Proteína + vegetales. Nada pesado antes de dormir.</p></div></div>
+    </div>
+    <div class="section-header" style="margin-top:8px"><span class="section-label">Progresión</span></div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-icon-box green">📈</div><div class="info-content"><h4>Sobrecarga Progresiva</h4><p>Aumentar peso o repeticiones cada semana. Si no hay progreso, no hay cambio.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom-bar">
+  <div class="bottom-status">
+    <div class="status-dot" id="status-dot"></div>
+    <span class="status-text" id="status-text">Sin empezar</span>
+  </div>
+  <button class="reset-btn" onclick="resetDay()">Resetear</button>
+</div>
+
+<script>
+// WARM-UP — shared across all training days
+const warmup = [
+  { name:"Cat & Cow", sets:"30s", tempo:"Warm-up", rpe:"—", videoId:"kqnua4rHVVA", variation:"Fluye lento entre arquear y redondear la espalda. Coordina con la respiración: inhala en cow, exhala en cat." },
+  { name:"Pigeon Pose", sets:"30s/lado", tempo:"Warm-up", rpe:"—", videoId:"_bPFm1qnjC0", variation:"Si es muy intenso, usa un bloque o toalla bajo la cadera. Mantén la cadera cuadrada al frente." },
+  { name:"Spider Lunge", sets:"5/lado", tempo:"Warm-up", rpe:"—", videoId:"QSXE9M4V26s", variation:"Lleva el pie al lado de la mano, baja la cadera. Agrega rotación torácica abriendo el brazo al cielo." },
+  { name:"Squat + Thoracic Twist", sets:"5/lado", tempo:"Warm-up", rpe:"—", videoId:"e4cpTMFplEA", variation:"Baja a sentadilla profunda, rota el torso y extiende un brazo al cielo. Alterna lados." },
+  { name:"Downward Dog", sets:"30s", tempo:"Warm-up", rpe:"—", videoId:"j97SSGsnCAQ", variation:"Pedalea los talones alternando para soltar pantorrillas e isquiotibiales. Empuja el pecho hacia las rodillas." },
+  { name:"Achilles Opener", sets:"30s/lado", tempo:"Warm-up", rpe:"—", videoId:"wbFgfrajgBE", variation:"Posición de lunge con rodilla al frente sobre el pie. Empuja la rodilla hacia adelante manteniendo el talón en el suelo." },
+  { name:"Sciatic Nerve Floss", sets:"10/lado", tempo:"Warm-up", rpe:"—", videoId:"1jmL6cGm7mQ", variation:"Sentado, extiende una pierna mientras flexionas el cuello. Alterna: flexiona rodilla + extiende cuello. Movimiento suave." }
+];
+
+const exercises = {
+  miercoles: [
+    { name:"Correr", sets:"30–45 min", tempo:"Cardio", rpe:"—", videoId:"brFHyOtTwH4", variation:"Trote continuo a ritmo moderado, intervalos (30s sprint / 1min caminata), o carrera en cuesta para mayor intensidad." }
+  ],
+  viernes: [
+    { name:"Dominadas / Jalón Amplio", sets:"4×8–12", tempo:"3-1-1", rpe:"RPE 8-9", videoId:"eGo4IYlbE5g", variation:"Banda elástica de asistencia o jalón al pecho con agarre amplio." },
+    { name:"Jalón al Pecho", sets:"4×10–12", tempo:"3-1-2", rpe:"RPE 9", videoId:"CAwf7n6Luuc", variation:"Agarre neutro para mayor activación del dorsal inferior. Agarre supino para más bíceps." },
+    { name:"Remo con Barra", sets:"4×6–8", tempo:"2-1-1", rpe:"RPE 8", videoId:"FWJR5Ve8bnQ", variation:"Remo con mancuerna unilateral si hay molestia lumbar. Remo Pendlay para variante explosiva." },
+    { name:"Remo Máquina", sets:"3×10–12", tempo:"3-1-2", rpe:"RPE 9", videoId:"roCP6wCXPqo", variation:"Hammer Strength o polea baja con agarre cerrado. Aprieta escápulas al final." },
+    { name:"Face Pull", sets:"4×15", tempo:"2-1-2", rpe:"RPE 9", videoId:"rep-qVOkqgk", variation:"Polea a altura de la cara. Alternativa: band pull-apart con banda elástica." },
+    { name:"Straight Arm Pulldown", sets:"3×15", tempo:"Finisher", rpe:"—", videoId:"AjCCGN2SE_0", variation:"Brazos rectos todo el movimiento. Barra recta o cuerda. Squeeze fuerte." },
+    { name:"Front Squat", sets:"4×6–8", tempo:"3-1-1", rpe:"RPE 8", videoId:"m4ytaCJZpl0", variation:"Agarre clean o cruzado. Mantén los codos altos y el torso vertical. Alternativa: goblet squat con mancuerna." },
+    { name:"Back Squat", sets:"4×6–8", tempo:"3-1-1", rpe:"RPE 8-9", videoId:"ultWZbUMPL8", variation:"Barra alta o baja. Si no hay rack, usa Smith o prensa de piernas. Baja hasta paralelo mínimo." }
+  ],
+  sabado: [
+    { name:"Press de Hombro", sets:"4×6–8", tempo:"2-1-1", rpe:"RPE 8", videoId:"qEwKCR5JCog", variation:"Militar con barra, mancuernas sentado, o Smith. Agarre neutro si hay molestia." },
+    { name:"Elevaciones Laterales", sets:"5×12–15", tempo:"2-1-2", rpe:"RPE 9", videoId:"3VcKaXpzqRo", variation:"Polea baja para tensión constante, o laterales inclinado en banco." },
+    { name:"Pájaros (Rear Delt Fly)", sets:"4×15", tempo:"2-1-2", rpe:"RPE 9", videoId:"EA7u4Q_8HQ0", variation:"Banco inclinado boca abajo, pec deck inversa, o de pie inclinado." },
+    { name:"Curl Bíceps", sets:"4×8–10", tempo:"2-1-2", rpe:"RPE 8", videoId:"ykJmrZ5v0Oo", variation:"Barra, mancuernas alternas, o banco Scott. Evita balanceo." },
+    { name:"Curl Martillo", sets:"3×10–12", tempo:"2-1-2", rpe:"RPE 9", videoId:"zC3nLlEvin4", variation:"Cross-body para más braquial. Cuerda en polea baja como alternativa." },
+    { name:"Tríceps en Polea", sets:"3×12–15", tempo:"2-1-2", rpe:"RPE 9", videoId:"2-LAMcpzODU", variation:"Cuerda, barra recta, o barra V. Alternativa: press francés o fondos en banco." },
+    { name:"Dropset Laterales", sets:"×3 drops", tempo:"Finisher", rpe:"—", videoId:"3VcKaXpzqRo", variation:"Peso habitual → reduce ~25% sin descanso → repite 3 veces. Bombeo total." }
+  ],
+  domingo: [
+    { name:"Press Inclinado", sets:"4×8–10", tempo:"3-1-1", rpe:"RPE 8", videoId:"8iPEnn-ltC8", variation:"Barra, mancuernas, o Smith. Inclinación 30–45°. Mancuernas dan mayor rango." },
+    { name:"Press Plano", sets:"3×8–10", tempo:"2-1-1", rpe:"RPE 8", videoId:"rT7DgCr-3pg", variation:"Barra, mancuernas, o máquina. Smith da seguridad sin spotter." },
+    { name:"Aperturas", sets:"3×12–15", tempo:"3-1-2", rpe:"RPE 9", videoId:"eozdVDA78K0", variation:"Mancuernas banco plano o inclinado. Pec deck. No bajes demasiado." },
+    { name:"Elevaciones de Piernas", sets:"4×12", tempo:"Core", rpe:"—", videoId:"JB2oyawG9KI", variation:"Colgado en barra, banco inclinado, o acostado. Piernas rectas = mayor dificultad." },
+    { name:"Crunch", sets:"3×15", tempo:"Core", rpe:"—", videoId:"Xyd_fa5zoEU", variation:"Suelo, máquina, o cable en polea. No jales del cuello." },
+    { name:"Plancha", sets:"4×45–60s", tempo:"Core", rpe:"—", videoId:"ASdvN_XEl_c", variation:"Frontal estándar. Más dificultad: con peso, lateral, o toque de hombro." }
+  ]
+};
+
+const trainingDays = ['miercoles','viernes','sabado','domingo'];
+const allDays = ['miercoles','jueves','viernes','sabado','domingo'];
+const dayLabels = { miercoles:'Run', viernes:'Espalda + Pierna', sabado:'Hombros + Brazos', domingo:'Pecho + Core' };
+const circumference = 2 * Math.PI * 26; // r=26
+
+let currentDay = 'viernes';
+let completed = {};
+
+function loadState() {
+  try { const s = localStorage.getItem('fitbible_v2'); if (s) completed = JSON.parse(s); } catch(e) {}
+  trainingDays.forEach(d => { if (!completed[d]) completed[d] = {}; });
+}
+
+function saveState() { localStorage.setItem('fitbible_v2', JSON.stringify(completed)); }
+
+function renderDay(day) {
+  const container = document.getElementById(`day-${day}`);
+  if (!exercises[day]) return;
+
+  const hasWarmup = true; // all training days get warmup
+  const mainExercises = exercises[day];
+  const allEx = warmup.concat(mainExercises);
+  const total = allEx.length;
+  const done = Object.values(completed[day]||{}).filter(Boolean).length;
+
+  let html = '';
+
+  // WARM-UP SECTION
+  html += `<div class="section-header"><span class="section-label"><span class="warmup-dot"></span>Warm-Up · Movilidad</span><span class="section-count">${Math.min(done, warmup.length)} de ${warmup.length}</span></div>`;
+
+  warmup.forEach((ex, i) => {
+    const isDone = completed[day] && completed[day][i];
+    html += buildCard(day, i, ex, isDone, true);
+  });
+
+  // MAIN SECTION
+  const mainDone = Object.entries(completed[day]||{}).filter(([k,v]) => parseInt(k) >= warmup.length && v).length;
+  html += `<div class="section-header" style="margin-top:8px"><span class="section-label">${dayLabels[day]}</span><span class="section-count">${mainDone} de ${mainExercises.length}</span></div>`;
+
+  mainExercises.forEach((ex, i) => {
+    const idx = warmup.length + i;
+    const isDone = completed[day] && completed[day][idx];
+    html += buildCard(day, idx, ex, isDone, false);
+  });
+
+  container.innerHTML = html;
+}
+
+function buildCard(day, idx, ex, isDone, isWarmup) {
+  return `
+  <div class="ex-card ${isDone?'completed':''} ${isWarmup?'warmup-card':''}" id="card-${day}-${idx}">
+    <div class="ex-main">
+      <div class="ex-toggle" onclick="event.stopPropagation(); toggleEx('${day}',${idx})">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="ex-body" onclick="toggleExpand('${day}',${idx})">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-tags">
+          <span class="ex-tag ${isWarmup?'warmup-tag':'sets-tag'}">${ex.sets}</span>
+          ${ex.tempo !== 'Finisher' && ex.tempo !== 'Core' && ex.tempo !== 'Warm-up' && ex.tempo !== 'Cardio' ? `<span class="ex-tag">${ex.tempo}</span>` : ''}
+          <span class="ex-tag ${isWarmup?'warmup-tag':''}">${['Finisher','Core','Warm-up','Cardio'].includes(ex.tempo) ? ex.tempo : ex.rpe}</span>
+        </div>
+      </div>
+      <div class="ex-chevron" id="chev-${day}-${idx}" onclick="event.stopPropagation(); toggleExpand('${day}',${idx})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+    <div class="ex-expand" id="expand-${day}-${idx}">
+      <div class="ex-expand-inner">
+        <div class="ex-video">
+          <iframe src="https://www.youtube.com/embed/${ex.videoId}?rel=0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+        <div class="ex-variation">
+          <div class="ex-variation-label">Variación / Tip</div>
+          <div class="ex-variation-text">${ex.variation}</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function toggleEx(day, i) {
+  if (!completed[day]) completed[day] = {};
+  completed[day][i] = !completed[day][i];
+  saveState();
+  document.getElementById(`card-${day}-${i}`).classList.toggle('completed', completed[day][i]);
+  updateUI();
+}
+
+function toggleExpand(day, i) {
+  document.getElementById(`expand-${day}-${i}`).classList.toggle('open');
+  document.getElementById(`chev-${day}-${i}`).classList.toggle('open');
+}
+
+function getTotals(day) {
+  if (!exercises[day]) return { total: 0, done: 0 };
+  const total = warmup.length + exercises[day].length;
+  const done = Object.values(completed[day]||{}).filter(Boolean).length;
+  return { total, done };
+}
+
+function updateUI() {
+  trainingDays.forEach(day => {
+    const { total, done } = getTotals(day);
+    const pct = Math.round((done/total)*100);
+    const ring = document.getElementById(`ring-${day}`);
+    if (ring) ring.setAttribute('stroke-dashoffset', circumference - (pct/100) * circumference);
+    const pctEl = document.getElementById(`pct-${day}`);
+    if (pctEl) pctEl.textContent = pct + '%';
+    const pill = document.getElementById(`pill-${day}`);
+    if (pill) pill.textContent = `${done}/${total}`;
+
+    // Update section counts
+    const warmupSec = document.querySelectorAll(`#day-${day} .section-count`);
+    if (warmupSec.length >= 2) {
+      const warmupDone = Object.entries(completed[day]||{}).filter(([k,v]) => parseInt(k) < warmup.length && v).length;
+      const mainDone = Object.entries(completed[day]||{}).filter(([k,v]) => parseInt(k) >= warmup.length && v).length;
+      warmupSec[0].textContent = `${warmupDone} de ${warmup.length}`;
+      warmupSec[1].textContent = `${mainDone} de ${exercises[day].length}`;
+    }
+  });
+
+  // Bottom bar
+  if (currentDay === 'extras' || currentDay === 'jueves') {
+    document.getElementById('status-text').textContent = currentDay === 'jueves' ? 'Rest Day — Recuperación' : 'Nutrición & Progresión';
+    document.getElementById('status-dot').className = 'status-dot';
+    return;
+  }
+  const { total, done } = getTotals(currentDay);
+  const dot = document.getElementById('status-dot');
+  const text = document.getElementById('status-text');
+  if (done === 0) { dot.className = 'status-dot'; text.textContent = 'Sin empezar'; }
+  else if (done < total) { dot.className = 'status-dot in-progress'; text.textContent = `${done}/${total} ejercicios`; }
+  else { dot.className = 'status-dot done'; text.textContent = 'Sesión completada ✓'; }
+}
+
+function switchDay(day) {
+  currentDay = day;
+  document.querySelectorAll('.dial-card').forEach(d => d.classList.remove('active'));
+  const dc = document.querySelector(`.dial-card[data-day="${day}"]`);
+  if (dc) dc.classList.add('active');
+  document.querySelectorAll('.nav-pill').forEach(p => p.classList.remove('active'));
+  document.querySelector(`.nav-pill[data-day="${day}"]`).classList.add('active');
+  document.querySelectorAll('.day-content').forEach(d => d.classList.remove('active'));
+  document.getElementById(`day-${day}`).classList.add('active');
+  updateUI();
+}
+
+function resetDay() {
+  if (currentDay === 'extras' || currentDay === 'jueves') return;
+  if (!confirm(`¿Resetear ${currentDay}?`)) return;
+  completed[currentDay] = {};
+  saveState();
+  renderDay(currentDay);
+  updateUI();
+}
+
+function setToday() {
+  const days = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const now = new Date();
+  document.getElementById('today-label').textContent = `${days[now.getDay()]} ${now.getDate()} ${months[now.getMonth()]}`;
+}
+
+loadState();
+trainingDays.forEach(renderDay);
+setToday();
+updateUI();
+</script>
+</body>
+</html>
